@@ -1,3 +1,6 @@
+pub mod profiles;
+pub mod quizzes;
+
 use serde::Serialize;
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]

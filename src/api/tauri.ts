@@ -8,3 +8,6 @@ export interface HealthStatus {
 export async function healthCheck(): Promise<HealthStatus> {
   return invoke<HealthStatus>("health_check");
 }
+
+export * from "./profiles";
+export * from "./quizzes";

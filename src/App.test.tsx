@@ -1,17 +1,32 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AppRoutes } from "./App";
+import * as profilesApi from "./api/profiles";
+import * as quizzesApi from "./api/quizzes";
 import * as tauriApi from "./api/tauri";
 
 describe("AppShell and mode switching", () => {
-  it("defaults to Student Mode and displays backend health status", async () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
     vi.spyOn(tauriApi, "healthCheck").mockResolvedValue({
       status: "ok",
       version: "0.1.0",
     });
+    vi.spyOn(profilesApi, "listProfiles").mockResolvedValue([
+      {
+        id: "student-1",
+        name: "Demo Student",
+        role: "student",
+        createdAt: "2026-01-01T00:00:00Z",
+      },
+    ]);
+    vi.spyOn(quizzesApi, "listQuizzes").mockResolvedValue([]);
+  });
 
+  it("defaults to Student Mode and displays backend health status", async () => {
     render(
       <MemoryRouter initialEntries={["/"]}>
         <AppRoutes />
@@ -27,10 +42,6 @@ describe("AppShell and mode switching", () => {
   });
 
   it("switches to Educator Mode and hides the student profile selector", async () => {
-    vi.spyOn(tauriApi, "healthCheck").mockResolvedValue({
-      status: "ok",
-      version: "0.1.0",
-    });
     const user = userEvent.setup();
 
     render(

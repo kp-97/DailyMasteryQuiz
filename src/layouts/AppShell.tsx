@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
-import { BookOpen, GraduationCap, UserCircle2, CheckCircle2, AlertCircle } from "lucide-react";
+import { BookOpen, GraduationCap, CheckCircle2, AlertCircle } from "lucide-react";
 import { healthCheck, type HealthStatus } from "../api/tauri";
+import { ProfileSwitcher } from "../components/ProfileSwitcher";
 
 export function AppShell() {
   const location = useLocation();
@@ -79,15 +80,7 @@ export function AppShell() {
           </nav>
 
           <div className="flex items-center gap-3">
-            {!isEducatorMode && (
-              <div
-                data-testid="profile-selector-slot"
-                className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-600"
-              >
-                <UserCircle2 className="h-4 w-4 text-slate-400" />
-                <span>Demo Student</span>
-              </div>
-            )}
+            {!isEducatorMode && <ProfileSwitcher />}
 
             <div
               data-testid="backend-health-status"
