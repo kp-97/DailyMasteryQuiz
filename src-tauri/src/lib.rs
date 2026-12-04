@@ -17,7 +17,18 @@ pub fn run() {
             app.manage(db::DbState(Mutex::new(conn)));
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![commands::health_check])
+        .invoke_handler(tauri::generate_handler![
+            commands::health_check,
+            commands::profiles::list_profiles,
+            commands::profiles::create_profile,
+            commands::profiles::delete_profile,
+            commands::quizzes::list_quizzes,
+            commands::quizzes::get_quiz_detail,
+            commands::quizzes::create_quiz,
+            commands::quizzes::update_quiz,
+            commands::quizzes::duplicate_quiz,
+            commands::quizzes::delete_quiz,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
