@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as quizzesApi from "../../api/quizzes";
 import type { QuizSummary } from "../../api/quizzes";
@@ -50,7 +51,7 @@ describe("QuizListPage", () => {
       }),
     ]);
 
-    render(<QuizListPage />);
+    render(<MemoryRouter><QuizListPage /></MemoryRouter>);
 
     expect(await screen.findByText("Cell Biology")).toBeInTheDocument();
     const firstCard = screen.getByTestId("quiz-card-quiz-1");
@@ -71,7 +72,7 @@ describe("QuizListPage", () => {
   it("renders a helpful empty state when no quizzes exist", async () => {
     mockedApi.listQuizzes.mockResolvedValue([]);
 
-    render(<QuizListPage />);
+    render(<MemoryRouter><QuizListPage /></MemoryRouter>);
 
     expect(await screen.findByText("No quizzes yet")).toBeInTheDocument();
     expect(
@@ -93,7 +94,7 @@ describe("QuizListPage", () => {
     });
     mockedApi.createQuiz.mockResolvedValue(createdQuiz);
 
-    render(<QuizListPage />);
+    render(<MemoryRouter><QuizListPage /></MemoryRouter>);
     await screen.findByText("No quizzes yet");
 
     await user.click(screen.getByRole("button", { name: /^New Quiz$/i }));
@@ -145,7 +146,7 @@ describe("QuizListPage", () => {
     const user = userEvent.setup();
     mockedApi.listQuizzes.mockResolvedValue([]);
 
-    render(<QuizListPage />);
+    render(<MemoryRouter><QuizListPage /></MemoryRouter>);
     await screen.findByText("No quizzes yet");
 
     await user.click(screen.getByRole("button", { name: /^New Quiz$/i }));
@@ -181,7 +182,7 @@ describe("QuizListPage", () => {
     mockedApi.listQuizzes.mockResolvedValue([original]);
     mockedApi.duplicateQuiz.mockResolvedValue(copy);
 
-    render(<QuizListPage />);
+    render(<MemoryRouter><QuizListPage /></MemoryRouter>);
     await screen.findByText("Cell Biology");
 
     await user.click(
@@ -199,7 +200,7 @@ describe("QuizListPage", () => {
     mockedApi.listQuizzes.mockResolvedValue([makeQuiz()]);
     mockedApi.deleteQuiz.mockResolvedValue(undefined);
 
-    render(<QuizListPage />);
+    render(<MemoryRouter><QuizListPage /></MemoryRouter>);
     await screen.findByText("Cell Biology");
 
     await user.click(

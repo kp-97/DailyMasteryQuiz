@@ -28,6 +28,10 @@ pub fn run() {
             commands::quizzes::update_quiz,
             commands::quizzes::duplicate_quiz,
             commands::quizzes::delete_quiz,
+            commands::questions::list_quiz_questions,
+            commands::questions::create_question,
+            commands::questions::update_question,
+            commands::questions::delete_question,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
