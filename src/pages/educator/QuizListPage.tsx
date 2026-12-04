@@ -11,6 +11,7 @@ import {
   HelpCircle,
   AlertCircle,
   Loader2,
+  Sparkles,
 } from "lucide-react";
 import {
   createQuiz,
@@ -21,6 +22,7 @@ import {
   type QuizInput,
   type QuizSummary,
 } from "../../api/quizzes";
+import { seedSampleQuiz } from "../../api/seed";
 import { QuizFormModal } from "../../components/QuizFormModal";
 
 export function QuizListPage() {
@@ -33,6 +35,7 @@ export function QuizListPage() {
   const [deletingQuiz, setDeletingQuiz] = useState<QuizSummary | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
+  const [isSeeding, setIsSeeding] = useState(false);
 
   const fetchQuizzes = useCallback(async () => {
     setIsLoading(true);
@@ -125,6 +128,25 @@ export function QuizListPage() {
     }
   };
 
+  const handleSeedSample = async () => {
+    setIsSeeding(true);
+    setError(null);
+    try {
+      const seeded = await seedSampleQuiz();
+      setQuizzes((prev) => [seeded, ...prev]);
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : typeof err === "string"
+            ? err
+            : "Failed to load sample quiz."
+      );
+    } finally {
+      setIsSeeding(false);
+    }
+  };
+
   return (
     <section className="space-y-6">
       <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:flex-row sm:items-center sm:justify-between">
@@ -143,14 +165,25 @@ export function QuizListPage() {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={handleOpenCreate}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-700"
-        >
-          <Plus className="h-4 w-4" />
-          New Quiz
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => void handleSeedSample()}
+            disabled={isSeeding}
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 disabled:opacity-50"
+          >
+            <Sparkles className="h-4 w-4 text-amber-500" />
+            {isSeeding ? "Loading..." : "Load Sample Quiz"}
+          </button>
+          <button
+            type="button"
+            onClick={handleOpenCreate}
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-700"
+          >
+            <Plus className="h-4 w-4" />
+            New Quiz
+          </button>
+        </div>
       </div>
 
       {error && (

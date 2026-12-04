@@ -3,6 +3,7 @@ pub mod profiles;
 pub mod progress;
 pub mod questions;
 pub mod quizzes;
+pub mod seed;
 pub mod sessions;
 
 use serde::Serialize;

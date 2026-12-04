@@ -14,4 +14,5 @@ export * from "./profiles";
 export * from "./progress";
 export * from "./questions";
 export * from "./quizzes";
+export * from "./seed";
 export * from "./sessions";
