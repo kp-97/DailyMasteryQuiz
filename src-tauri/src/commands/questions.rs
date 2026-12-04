@@ -1,10 +1,11 @@
 use chrono::Utc;
-use rusqlite::{params, Connection};
+use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
-use tauri::State;
+use tauri::{AppHandle, Manager, State};
 use uuid::Uuid;
 
 use crate::db::DbState;
+use crate::services::media::cleanup_orphan_media;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -501,6 +502,7 @@ pub fn create_question(
 
 #[tauri::command]
 pub fn update_question(
+    app: AppHandle,
     state: State<'_, DbState>,
     question_id: String,
     input: QuestionInput,
@@ -509,16 +511,58 @@ pub fn update_question(
         .0
         .lock()
         .map_err(|e| format!("Database lock error: {e}"))?;
-    update_question_inner(&mut conn, &question_id, &input)
+    let previous_image: Option<String> = conn
+        .query_row(
+            "SELECT image_filename FROM questions WHERE id = ?1",
+            params![&question_id],
+            |row| row.get(0),
+        )
+        .optional()
+        .map_err(|e| format!("Failed to read existing image filename: {e}"))?
+        .flatten();
+
+    let updated = update_question_inner(&mut conn, &question_id, &input)?;
+
+    if let Some(old_filename) = previous_image {
+        if updated.image_filename.as_deref() != Some(old_filename.as_str()) {
+            if let Ok(app_data_dir) = app.path().app_data_dir() {
+                let _ = cleanup_orphan_media(&conn, &app_data_dir, &old_filename);
+            }
+        }
+    }
+
+    Ok(updated)
 }
 
 #[tauri::command]
-pub fn delete_question(state: State<'_, DbState>, question_id: String) -> Result<(), String> {
+pub fn delete_question(
+    app: AppHandle,
+    state: State<'_, DbState>,
+    question_id: String,
+) -> Result<(), String> {
     let mut conn = state
         .0
         .lock()
         .map_err(|e| format!("Database lock error: {e}"))?;
-    delete_question_inner(&mut conn, &question_id)
+    let previous_image: Option<String> = conn
+        .query_row(
+            "SELECT image_filename FROM questions WHERE id = ?1",
+            params![&question_id],
+            |row| row.get(0),
+        )
+        .optional()
+        .map_err(|e| format!("Failed to read existing image filename: {e}"))?
+        .flatten();
+
+    delete_question_inner(&mut conn, &question_id)?;
+
+    if let Some(old_filename) = previous_image {
+        if let Ok(app_data_dir) = app.path().app_data_dir() {
+            let _ = cleanup_orphan_media(&conn, &app_data_dir, &old_filename);
+        }
+    }
+
+    Ok(())
 }
 
 #[cfg(test)]

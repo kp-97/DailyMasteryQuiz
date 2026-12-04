@@ -4,10 +4,12 @@ use tauri::Manager;
 
 pub mod commands;
 pub mod db;
+pub mod services;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let app_data_dir = app
                 .path()
@@ -32,6 +34,13 @@ pub fn run() {
             commands::questions::create_question,
             commands::questions::update_question,
             commands::questions::delete_question,
+            commands::media::import_question_image,
+            commands::media::resolve_media_path,
+            commands::sessions::get_student_dashboard,
+            commands::sessions::start_quiz_session,
+            commands::sessions::submit_answer,
+            commands::sessions::complete_session,
+            commands::sessions::reset_quiz_mastery,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

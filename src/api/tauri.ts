@@ -9,6 +9,8 @@ export async function healthCheck(): Promise<HealthStatus> {
   return invoke<HealthStatus>("health_check");
 }
 
+export * from "./media";
 export * from "./profiles";
 export * from "./questions";
 export * from "./quizzes";
+export * from "./sessions";

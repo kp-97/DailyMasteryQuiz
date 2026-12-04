@@ -1,6 +1,8 @@
+pub mod media;
 pub mod profiles;
 pub mod questions;
 pub mod quizzes;
+pub mod sessions;
 
 use serde::Serialize;
 
