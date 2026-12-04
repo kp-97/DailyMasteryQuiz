@@ -34,6 +34,7 @@ import {
 import { QuestionEditorModal } from "../../components/QuestionEditorModal";
 import { QuestionMediaUpload } from "../../components/QuestionMediaUpload";
 import { QuizFormModal } from "../../components/QuizFormModal";
+import { ProgressOverviewPanel } from "./ProgressOverviewPanel";
 
 type TypeFilter = "all" | QuestionType;
 
@@ -73,6 +74,7 @@ export function QuizEditorPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [hasImageOnly, setHasImageOnly] = useState(false);
+  const [activeTab, setActiveTab] = useState<"pool" | "progress">("pool");
 
   const loadData = useCallback(async () => {
     if (!quizId) return;
@@ -336,6 +338,40 @@ export function QuizEditorPage() {
         </div>
       )}
 
+      {/* Section Tabs */}
+      <div className="flex items-center gap-2 border-b border-slate-200 pb-3" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "pool"}
+          onClick={() => setActiveTab("pool")}
+          className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
+            activeTab === "pool"
+              ? "bg-indigo-600 text-white shadow-xs"
+              : "bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+          }`}
+        >
+          Question Pool ({questions.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "progress"}
+          onClick={() => setActiveTab("progress")}
+          className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
+            activeTab === "progress"
+              ? "bg-indigo-600 text-white shadow-xs"
+              : "bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+          }`}
+        >
+          Student Progress
+        </button>
+      </div>
+
+      {activeTab === "progress" ? (
+        <ProgressOverviewPanel quizId={quiz.id} />
+      ) : (
+        <>
       {/* Search & Filter Toolbar */}
       {questions.length > 0 && (
         <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
@@ -550,6 +586,8 @@ export function QuizEditorPage() {
             );
           })}
         </div>
+      )}
+        </>
       )}
 
       <QuizFormModal

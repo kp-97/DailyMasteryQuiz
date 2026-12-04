@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AppRoutes } from "./App";
 import * as profilesApi from "./api/profiles";
 import * as quizzesApi from "./api/quizzes";
+import * as sessionsApi from "./api/sessions";
 import * as tauriApi from "./api/tauri";
 
 describe("AppShell and mode switching", () => {
@@ -24,6 +25,7 @@ describe("AppShell and mode switching", () => {
       },
     ]);
     vi.spyOn(quizzesApi, "listQuizzes").mockResolvedValue([]);
+    vi.spyOn(sessionsApi, "getStudentDashboard").mockResolvedValue([]);
   });
 
   it("defaults to Student Mode and displays backend health status", async () => {

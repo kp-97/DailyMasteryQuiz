@@ -1,5 +1,6 @@
 pub mod media;
 pub mod profiles;
+pub mod progress;
 pub mod questions;
 pub mod quizzes;
 pub mod sessions;
