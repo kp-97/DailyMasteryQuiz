@@ -1,0 +1,120 @@
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { BookOpen, GraduationCap, UserCircle2, CheckCircle2, AlertCircle } from "lucide-react";
+import { healthCheck, type HealthStatus } from "../api/tauri";
+
+export function AppShell() {
+  const location = useLocation();
+  const isEducatorMode = location.pathname.startsWith("/educator");
+  const [health, setHealth] = useState<HealthStatus | null>(null);
+  const [healthError, setHealthError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    healthCheck()
+      .then((res) => {
+        if (active) {
+          setHealth(res);
+          setHealthError(null);
+        }
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setHealthError(err instanceof Error ? err.message : "IPC unavailable");
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return (
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
+              <GraduationCap className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-base font-semibold leading-tight text-slate-900">
+                Daily Mastery Quiz
+              </h1>
+              <p className="text-xs text-slate-500">
+                {isEducatorMode ? "Educator Studio" : "Student Practice"}
+              </p>
+            </div>
+          </div>
+
+          <nav
+            aria-label="Mode Switcher"
+            className="flex items-center rounded-lg bg-slate-100 p-1"
+          >
+            <NavLink
+              to="/student"
+              className={({ isActive }) =>
+                `flex items-center gap-2 rounded-md px-3.5 py-1.5 text-sm font-medium transition ${
+                  isActive
+                    ? "bg-white text-indigo-700 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`
+              }
+            >
+              <GraduationCap className="h-4 w-4" />
+              Student Mode
+            </NavLink>
+            <NavLink
+              to="/educator"
+              className={({ isActive }) =>
+                `flex items-center gap-2 rounded-md px-3.5 py-1.5 text-sm font-medium transition ${
+                  isActive
+                    ? "bg-white text-indigo-700 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`
+              }
+            >
+              <BookOpen className="h-4 w-4" />
+              Educator Mode
+            </NavLink>
+          </nav>
+
+          <div className="flex items-center gap-3">
+            {!isEducatorMode && (
+              <div
+                data-testid="profile-selector-slot"
+                className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-600"
+              >
+                <UserCircle2 className="h-4 w-4 text-slate-400" />
+                <span>Demo Student</span>
+              </div>
+            )}
+
+            <div
+              data-testid="backend-health-status"
+              className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600"
+              title={healthError ?? (health ? `Backend v${health.version}` : "Checking backend...")}
+            >
+              {health ? (
+                <>
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                  <span>v{health.version}</span>
+                </>
+              ) : healthError ? (
+                <>
+                  <AlertCircle className="h-3.5 w-3.5 text-amber-500" />
+                  <span>Offline UI</span>
+                </>
+              ) : (
+                <span>Connecting...</span>
+              )}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">
+        <Outlet />
+      </main>
+    </div>
+  );
+}
