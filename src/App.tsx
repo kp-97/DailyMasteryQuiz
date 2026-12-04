@@ -3,7 +3,8 @@ import { StudentProfileProvider } from "./context/StudentProfileContext";
 import { AppShell } from "./layouts/AppShell";
 import { QuizEditorPage } from "./pages/educator/QuizEditorPage";
 import { QuizListPage } from "./pages/educator/QuizListPage";
-import { StudentHomePage } from "./pages/student/StudentHomePage";
+import { QuizRunnerPage } from "./pages/student/QuizRunnerPage";
+import { StudentDashboardPage } from "./pages/student/StudentDashboardPage";
 
 export function AppRoutes() {
   return (
@@ -11,7 +12,9 @@ export function AppRoutes() {
       <Routes>
         <Route path="/" element={<AppShell />}>
           <Route index element={<Navigate to="/student" replace />} />
-          <Route path="student/*" element={<StudentHomePage />} />
+          <Route path="student" element={<StudentDashboardPage />} />
+          <Route path="student/quizzes/:quizId/run" element={<QuizRunnerPage />} />
+          <Route path="student/*" element={<Navigate to="/student" replace />} />
           <Route path="educator" element={<QuizListPage />} />
           <Route path="educator/quizzes/:quizId" element={<QuizEditorPage />} />
           <Route path="educator/*" element={<Navigate to="/educator" replace />} />

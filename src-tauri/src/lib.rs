@@ -41,6 +41,7 @@ pub fn run() {
             commands::sessions::submit_answer,
             commands::sessions::complete_session,
             commands::sessions::reset_quiz_mastery,
+            commands::progress::get_educator_progress_overview,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

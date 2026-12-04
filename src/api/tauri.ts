@@ -11,6 +11,7 @@ export async function healthCheck(): Promise<HealthStatus> {
 
 export * from "./media";
 export * from "./profiles";
+export * from "./progress";
 export * from "./questions";
 export * from "./quizzes";
 export * from "./sessions";
