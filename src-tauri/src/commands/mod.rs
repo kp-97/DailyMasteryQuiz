@@ -1,4 +1,5 @@
 pub mod profiles;
+pub mod questions;
 pub mod quizzes;
 
 use serde::Serialize;
