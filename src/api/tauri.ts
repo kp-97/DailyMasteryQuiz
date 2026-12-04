@@ -1,0 +1,10 @@
+import { invoke } from "@tauri-apps/api/core";
+
+export interface HealthStatus {
+  status: string;
+  version: string;
+}
+
+export async function healthCheck(): Promise<HealthStatus> {
+  return invoke<HealthStatus>("health_check");
+}
