@@ -394,11 +394,28 @@ If the educator pilot validates the product, migrating to cloud infrastructure w
 
 ---
 
-## 9. Testing & Verification Strategy
+## 9. Testing, CI & Release Pipeline
 
+Modeled after the **FocusHUD** Tauri v2 workflow architecture:
+
+### 9.1 Testing Strategy
 - **Rust Unit Tests (`cargo test`):**
   - Exhaustive tests for `mastery.rs`: exact $M$-of-$N$ sliding window edge cases (e.g., 2/4 → miss → 3/4 → mastered; multi-select partial matches rejected; `review_mastered` does not demote mastery).
   - Tests for `selector.rs`: prioritization order, pool smaller than `daily_question_count`, streak across consecutive days and missed days.
   - In-memory SQLite (`Connection::open_in_memory()`) integration tests for all DB queries and cascade deletes.
-- **Frontend Tests (Vitest):** Component and state tests for question editor validation and quiz runner flow.
-- **Packaging:** Tauri bundler producing native Windows installer (`.msi` / `.exe` via NSIS) for easy handoff to the educator.
+- **Frontend Tests (Vitest):** `npm run typecheck` (`tsc --noEmit`) and `npm test` (Vitest) for component, validation, and quiz runner logic.
+- **Unified Pre-Flight Gate (`npm run test:ci`):** Runs `typecheck`, `vitest`, `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo test`.
+
+### 9.2 GitHub Actions CI & Automated Releases
+Four workflows in `.github/workflows/` + `scripts/bump-version.js`:
+1. **`ci.yml` (PRs & pushes to `main`):**
+   - Path-filtered (`dorny/paths-filter@v3`) into `frontend` and `backend` jobs.
+   - **Frontend (`windows-latest`, Node 22):** `npm ci` → `npm run typecheck` → `npm test`.
+   - **Backend (`windows-latest` & `macos-latest`):** `cargo fmt --check` (Windows) → `cargo clippy -- -D warnings` → `cargo test`.
+2. **`cut-release.yml` (Manual `workflow_dispatch`: `patch` | `minor` | `major`):**
+   - Creates `release/vX.Y.Z`, runs `node scripts/bump-version.js <bump_type>` to verify `npm run test:ci` and sync versions across `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and `Cargo.lock`.
+   - Pushes the branch, opens a release PR against `main`, and enables auto-merge.
+3. **`tag-on-release-merge.yml` (Push to `main`):**
+   - Detects merged `chore(release): bump version to X.Y.Z` commits / `release/vX.Y.Z` PRs and mints + pushes the annotated `vX.Y.Z` tag (using `RELEASE_PAT` if configured so downstream workflows trigger).
+4. **`release.yml` (Push to `v*` tags):**
+   - Runs full frontend + Rust tests, then builds and publishes the Windows desktop installer (`.msi` / `.exe`) to GitHub Releases via `tauri-apps/tauri-action@v0` (with optional `TAURI_SIGNING_PRIVATE_KEY` / `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` secrets if auto-updater signing is enabled).

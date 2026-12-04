@@ -1,20 +1,20 @@
 # Prototype Issue Backlog: Daily Mastery Quiz App
 
-This backlog breaks down the v1 local-first desktop prototype into **13 self-contained issues** across 4 milestones, aligned with [PRD.md](./PRD.md) and [ARCHITECTURE.md](./ARCHITECTURE.md).
+This backlog breaks down the v1 local-first desktop prototype into **14 self-contained issues** across 4 milestones, aligned with [PRD.md](./PRD.md) and [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 ---
 
-## Milestone 1: Foundation & Persistence
+## Milestone 1: Foundation, CI & Persistence
 
 ### Issue #1: Scaffold Tauri v2 + React/TypeScript/Tailwind App & AppShell
 **Labels:** `setup`, `frontend`, `backend`, `priority:must-have`  
 **Depends on:** None
 
 **Goal**  
-Initialize the Tauri v2 desktop application with a React + TypeScript + Tailwind CSS (Vite) frontend and a clean top-level layout that supports switching between Educator Mode and Student Mode.
+Initialize the Tauri v2 desktop application with a React + TypeScript + Tailwind CSS (Vite) frontend, Vitest test setup, and a clean top-level layout that supports switching between Educator Mode and Student Mode.
 
 **Tasks**
-- [ ] Initialize Tauri v2 project with Vite, React, TypeScript, and Tailwind CSS.
+- [ ] Initialize Tauri v2 project with Vite, React, TypeScript, Tailwind CSS, and Vitest (`npm run typecheck`, `npm test`, `npm run test:ci`).
 - [ ] Configure `react-router-dom` with `/educator/*` and `/student/*` route trees.
 - [ ] Build `AppShell` with a persistent top navigation bar featuring an **Educator Mode / Student Mode** toggle and a placeholder slot for the active student profile selector.
 - [ ] Create `src/api/tauri.ts` wrapper module with a `health_check` Tauri command to verify Rust ↔ TypeScript IPC.
@@ -22,14 +22,39 @@ Initialize the Tauri v2 desktop application with a React + TypeScript + Tailwind
 
 **Acceptance Criteria**
 - `npm run tauri dev` launches the desktop window cleanly on Windows with zero console/compiler errors.
+- `npm run typecheck`, `npm test`, and `cargo test --manifest-path src-tauri/Cargo.toml` all pass.
 - Users can toggle seamlessly between Educator Mode and Student Mode views.
 - The frontend successfully invokes the `health_check` Rust command and renders the response.
 
 ---
 
-### Issue #2: SQLite Database Initialization & Migration Runner
-**Labels:** `backend`, `database`, `priority:must-have`  
+### Issue #2: CI Pipeline & Automated Release Workflow (FocusHUD Pattern)
+**Labels:** `ci`, `devops`, `priority:must-have`  
 **Depends on:** #1
+
+**Goal**  
+Set up the GitHub Actions CI and automated semantic release pipeline mirroring `kp-97/FocusHUD` so every PR is verified automatically and cutting a Windows release is a one-click workflow dispatch.
+
+**Tasks**
+- [ ] Add `.github/workflows/ci.yml` with `dorny/paths-filter@v3`:
+  - `frontend` job (`windows-latest`, Node 22): `npm ci`, `npm run typecheck`, `npm test`.
+  - `backend` matrix (`windows-latest`, `macos-latest`): `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test`.
+- [ ] Add `scripts/bump-version.js` adapted for Quiz Maker (runs `npm run test:ci` gate, bumps `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, syncs `Cargo.lock`, and commits `chore(release): bump version to X.Y.Z`).
+- [ ] Add `.github/workflows/cut-release.yml` (`workflow_dispatch` for `patch` / `minor` / `major` creating `release/vX.Y.Z` PR with auto-merge).
+- [ ] Add `.github/workflows/tag-on-release-merge.yml` (mints and pushes `vX.Y.Z` tag on release merge to `main`).
+- [ ] Add `.github/workflows/release.yml` (runs tests + publishes Windows installer via `tauri-apps/tauri-action@v0` on `v*` tags).
+- [ ] Document required repo secrets (`RELEASE_PAT`, optional `TAURI_SIGNING_PRIVATE_KEY` / `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`) in `README.md`.
+
+**Acceptance Criteria**
+- Opening a PR triggers path-filtered frontend and/or backend CI checks and passes cleanly.
+- Running `node scripts/bump-version.js patch --no-commit` locally runs `test:ci` and updates all version files in sync.
+- Workflow files validate cleanly with zero YAML or GitHub Actions syntax errors.
+
+---
+
+### Issue #3: SQLite Database Initialization & Migration Runner
+**Labels:** `backend`, `database`, `priority:must-have`  
+**Depends on:** #1, #2
 
 **Goal**  
 Set up embedded SQLite storage in the Rust backend with automatic schema migrations on startup and shared thread-safe DB access across Tauri commands.
@@ -49,9 +74,9 @@ Set up embedded SQLite storage in the Rust backend with automatic schema migrati
 
 ---
 
-### Issue #3: Local Student Profiles (Backend & UI Switcher)
+### Issue #4: Local Student Profiles (Backend & UI Switcher)
 **Labels:** `backend`, `frontend`, `priority:must-have`  
-**Depends on:** #2
+**Depends on:** #3
 
 **Goal**  
 Allow multiple students (or an educator testing as a demo student) to maintain separate progress, mastery states, and daily streaks on the same machine.
@@ -71,9 +96,9 @@ Allow multiple students (or an educator testing as a demo student) to maintain s
 
 ## Milestone 2: Educator Authoring Studio
 
-### Issue #4: Quiz CRUD & Mastery Settings
+### Issue #5: Quiz CRUD & Mastery Settings
 **Labels:** `backend`, `frontend`, `educator`, `priority:must-have`  
-**Depends on:** #2
+**Depends on:** #3
 
 **Goal**  
 Enable educators to create, view, edit, duplicate, and delete quizzes, including configuring daily session size and the $M$-of-$N$ mastery rule.
@@ -90,9 +115,9 @@ Enable educators to create, view, edit, duplicate, and delete quizzes, including
 
 ---
 
-### Issue #5: Question CRUD (Single-Choice, Multi-Select, True/False)
+### Issue #6: Question CRUD (Single-Choice, Multi-Select, True/False)
 **Labels:** `backend`, `frontend`, `educator`, `priority:must-have`  
-**Depends on:** #4
+**Depends on:** #5
 
 **Goal**  
 Enable educators to author and edit questions of all three v1 types within a quiz pool, including optional explanations.
@@ -116,9 +141,9 @@ Enable educators to author and edit questions of all three v1 types within a qui
 
 ---
 
-### Issue #6: Private Diagrams & Photos (Local Media Manager)
+### Issue #7: Private Diagrams & Photos (Local Media Manager)
 **Labels:** `backend`, `frontend`, `educator`, `priority:must-have`  
-**Depends on:** #5
+**Depends on:** #6
 
 **Goal**  
 Allow educators to attach private local diagrams or photos to questions, safely copied into the app's private storage directory so external file moves never break questions.
@@ -138,9 +163,9 @@ Allow educators to attach private local diagrams or photos to questions, safely 
 
 ---
 
-### Issue #7: Quiz Pool Management UI
+### Issue #8: Quiz Pool Management UI
 **Labels:** `frontend`, `educator`, `priority:should-have`  
-**Depends on:** #5, #6
+**Depends on:** #6, #7
 
 **Goal**  
 Give educators a fast, organized workspace inside `QuizEditorPage` to review and maintain a quiz's entire question pool.
@@ -159,9 +184,9 @@ Give educators a fast, organized workspace inside `QuizEditorPage` to review and
 
 ## Milestone 3: Student Practice & Mastery Engine
 
-### Issue #8: Core Rust Mastery, Grading & Daily Selection Engine (+ Unit Tests)
+### Issue #9: Core Rust Mastery, Grading & Daily Selection Engine (+ Unit Tests)
 **Labels:** `backend`, `domain`, `testing`, `priority:must-have`  
-**Depends on:** #2, #5
+**Depends on:** #3, #6
 
 **Goal**  
 Implement and thoroughly unit-test the core learning algorithms in Rust: answer grading, $M$-of-$N$ sliding-window mastery graduation, prioritized daily session selection, and local-date streak calculation.
@@ -187,9 +212,9 @@ Implement and thoroughly unit-test the core learning algorithms in Rust: answer 
 
 ---
 
-### Issue #9: Student Dashboard
+### Issue #10: Student Dashboard
 **Labels:** `frontend`, `student`, `priority:must-have`  
-**Depends on:** #3, #8
+**Depends on:** #4, #9
 
 **Goal**  
 Build the Student Mode home screen showing each quiz's mastery progress, daily status, streak, and clear launch actions.
@@ -210,9 +235,9 @@ Build the Student Mode home screen showing each quiz's mastery progress, daily s
 
 ---
 
-### Issue #10: Interactive Quiz Runner UI & Diagram Lightbox
+### Issue #11: Interactive Quiz Runner UI & Diagram Lightbox
 **Labels:** `frontend`, `student`, `priority:must-have`  
-**Depends on:** #6, #8, #9
+**Depends on:** #7, #9, #10
 
 **Goal**  
 Create a clean, distraction-free quiz-taking experience with zoomable diagrams, immediate answer feedback, explanations, and live mastery progress.
@@ -234,9 +259,9 @@ Create a clean, distraction-free quiz-taking experience with zoomable diagrams, 
 
 ---
 
-### Issue #11: Session Summary, Review Mastered & Reset Progress
+### Issue #12: Session Summary, Review Mastered & Reset Progress
 **Labels:** `frontend`, `student`, `priority:must-have`  
-**Depends on:** #10
+**Depends on:** #11
 
 **Goal**  
 Close the daily practice loop with an encouraging end-of-session recap and controls for repeating practice, reviewing mastered questions, or resetting progress.
@@ -260,9 +285,9 @@ Close the daily practice loop with an encouraging end-of-session recap and contr
 
 ## Milestone 4: Pilot Polish & Handoff
 
-### Issue #12: Educator Progress Overview
+### Issue #13: Educator Progress Overview
 **Labels:** `backend`, `frontend`, `educator`, `priority:should-have`  
-**Depends on:** #3, #8
+**Depends on:** #4, #9
 
 **Goal**  
 Allow the educator to inspect how local student profiles are progressing on a given quiz during the pilot.
@@ -276,19 +301,19 @@ Allow the educator to inspect how local student profiles are progressing on a gi
 
 ---
 
-### Issue #13: Pilot Polish, Demo Seed Data & Windows Desktop Packaging
+### Issue #14: Pilot Polish, Demo Seed Data & First Release (`v0.1.0`)
 **Labels:** `polish`, `packaging`, `priority:should-have`  
-**Depends on:** #11, #12
+**Depends on:** #2, #12, #13
 
 **Goal**  
-Prepare a polished, installable Windows build ready to hand over to the educator for testing.
+Prepare a polished, installable Windows build and cut the first GitHub Release (`v0.1.0`) via the automated release pipeline to hand over to the educator for testing.
 
 **Tasks**
 - [ ] Add an optional **"Load Sample Quiz"** button in Educator Mode (empty state / settings) that seeds a realistic 8-question sample quiz (covering MCQ, Multi-Select, T/F, and a bundled sample diagram) for instant demoing.
 - [ ] Audit loading states, toast notifications, error boundaries, and delete confirmation dialogs across Educator and Student modes.
 - [ ] Configure app icon, identifier, and metadata in `tauri.conf.json`.
-- [ ] Run `npm run tauri build` and verify the generated Windows installer (`.msi` / `.exe`) installs and runs cleanly on a fresh directory.
+- [ ] Verify the full `Cut Release` → `Tag on Release Merge` → `Release Pipeline` flow publishes a working Windows installer (`.msi` / `.exe`) on GitHub Releases.
 
 **Acceptance Criteria**
-- A clean build via `npm run tauri build` succeeds with zero warnings/errors.
+- `Cut Release` creates the version bump PR, passes CI, merges, tags `v0.1.0`, and publishes the Windows installer to GitHub Releases.
 - Installing and launching the packaged app lets the educator load the sample quiz or create their own, attach local images, and run a full daily mastery cycle in Student Mode.
