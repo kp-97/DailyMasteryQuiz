@@ -1,6 +1,6 @@
 [package]
 name = "quiz-maker"
-version = "0.1.1"
+version = "0.1.2"
 description = "Local-first daily mastery quiz desktop app for educators and students"
 authors = ["kp-97"]
 edition = "2021"
