@@ -1,14 +1,22 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
-import { BookOpen, GraduationCap, CheckCircle2, AlertCircle } from "lucide-react";
+import {
+  BookOpen,
+  GraduationCap,
+  CheckCircle2,
+  AlertCircle,
+  Settings,
+} from "lucide-react";
 import { healthCheck, type HealthStatus } from "../api/tauri";
 import { ProfileSwitcher } from "../components/ProfileSwitcher";
+import { SettingsModal } from "../components/SettingsModal";
 
 export function AppShell() {
   const location = useLocation();
   const isEducatorMode = location.pathname.startsWith("/educator");
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [healthError, setHealthError] = useState<string | null>(null);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -101,6 +109,15 @@ export function AppShell() {
                 <span>Connecting...</span>
               )}
             </div>
+            <button
+              type="button"
+              onClick={() => setIsSettingsOpen(true)}
+              aria-label="Open Settings"
+              title="Settings & App Updates"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+            >
+              <Settings className="h-4 w-4" />
+            </button>
           </div>
         </div>
       </header>
@@ -108,6 +125,12 @@ export function AppShell() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">
         <Outlet />
       </main>
+
+      <SettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        fallbackVersion={health?.version}
+      />
     </div>
   );
 }

@@ -16,3 +16,4 @@ export * from "./questions";
 export * from "./quizzes";
 export * from "./seed";
 export * from "./sessions";
+export * from "./updater";
