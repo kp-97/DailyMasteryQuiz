@@ -57,4 +57,19 @@ describe("AppShell and mode switching", () => {
     expect(screen.getByRole("heading", { name: "Educator Studio" })).toBeInTheDocument();
     expect(screen.queryByTestId("profile-selector-slot")).not.toBeInTheDocument();
   });
+
+  it("opens the Settings modal from the header", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <MemoryRouter initialEntries={["/student"]}>
+        <AppRoutes />
+      </MemoryRouter>
+    );
+
+    await user.click(screen.getByRole("button", { name: /Open Settings/i }));
+
+    expect(screen.getByRole("dialog", { name: /Settings/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Check for Updates/i })).toBeInTheDocument();
+  });
 });
