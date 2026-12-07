@@ -10,6 +10,7 @@ import {
 import { healthCheck, type HealthStatus } from "../api/tauri";
 import { ProfileSwitcher } from "../components/ProfileSwitcher";
 import { SettingsModal } from "../components/SettingsModal";
+import { useAppUpdater } from "../hooks/useAppUpdater";
 
 export function AppShell() {
   const location = useLocation();
@@ -17,6 +18,14 @@ export function AppShell() {
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [healthError, setHealthError] = useState<string | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const { availableUpdate, setAvailableUpdate } = useAppUpdater();
+
+  const settingsLabel = availableUpdate
+    ? `Settings - Update v${availableUpdate.version} available`
+    : "Open Settings";
+  const settingsTitle = availableUpdate
+    ? `Settings - Update v${availableUpdate.version} available`
+    : "Settings & App Updates";
 
   useEffect(() => {
     let active = true;
@@ -115,11 +124,21 @@ export function AppShell() {
             <button
               type="button"
               onClick={() => setIsSettingsOpen(true)}
-              aria-label="Open Settings"
-              title="Settings & App Updates"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+              aria-label={settingsLabel}
+              title={settingsTitle}
+              className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
             >
               <Settings className="h-4 w-4" />
+              {availableUpdate && (
+                <span
+                  data-testid="settings-update-badge"
+                  aria-hidden="true"
+                  className="absolute -top-1 -right-1 flex h-2.5 w-2.5"
+                >
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-400 opacity-75" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-indigo-600 ring-2 ring-white" />
+                </span>
+              )}
             </button>
           </div>
         </div>
@@ -133,6 +152,8 @@ export function AppShell() {
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         fallbackVersion={health?.version}
+        availableUpdate={availableUpdate}
+        onUpdateDetected={setAvailableUpdate}
       />
     </div>
   );
