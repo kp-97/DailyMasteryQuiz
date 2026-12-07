@@ -20,6 +20,8 @@ export interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   fallbackVersion?: string;
+  availableUpdate?: AppUpdateInfo | null;
+  onUpdateDetected?: (update: AppUpdateInfo | null) => void;
 }
 
 type UpdateState =
@@ -49,11 +51,36 @@ export function SettingsModal({
   isOpen,
   onClose,
   fallbackVersion,
+  availableUpdate = null,
+  onUpdateDetected,
 }: SettingsModalProps) {
   const [currentVersion, setCurrentVersion] = useState<string | null>(
     fallbackVersion ?? null
   );
-  const [updateState, setUpdateState] = useState<UpdateState>({ status: "idle" });
+  const [updateState, setUpdateState] = useState<UpdateState>(() =>
+    availableUpdate
+      ? { status: "available", update: availableUpdate }
+      : { status: "idle" }
+  );
+
+  useEffect(() => {
+    if (availableUpdate) {
+      setUpdateState((prev) => {
+        if (
+          prev.status === "checking" ||
+          prev.status === "downloading" ||
+          prev.status === "relaunching"
+        ) {
+          return prev;
+        }
+        return { status: "available", update: availableUpdate };
+      });
+    } else {
+      setUpdateState((prev) =>
+        prev.status === "available" ? { status: "idle" } : prev
+      );
+    }
+  }, [availableUpdate, isOpen]);
 
   const isBusy =
     updateState.status === "checking" ||
@@ -103,8 +130,10 @@ export function SettingsModal({
       const update = await checkForAppUpdate();
       if (update) {
         setUpdateState({ status: "available", update });
+        onUpdateDetected?.(update);
       } else {
         setUpdateState({ status: "up-to-date" });
+        onUpdateDetected?.(null);
       }
     } catch (err: unknown) {
       setUpdateState({
