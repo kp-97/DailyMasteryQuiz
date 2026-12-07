@@ -44,7 +44,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEIxMTJCNjk4NkMzM0Q4OEMKUldTTTJETnNtTFlTc2ZSR3RkdFFXaWFzVGx3a3ppK2UxTE5jTkR5alBtcE5saXBjNjVPQnM4cGcK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDgxNENEMUE2MDgwNzU3QjIKUldTeVZ3Y0lwdEZNZ1RZempteEhOam12bStIZS9rMUc1S0FRQUMrTzVlSVNpQWgyamdxSVBpYVUK",
       "endpoints": [
         "https://github.com/kp-97/QuizMaker/releases/latest/download/latest.json"
       ]
