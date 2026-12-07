@@ -111,7 +111,7 @@ export function ProfileSwitcher() {
     <div
       ref={containerRef}
       data-testid="profile-selector-slot"
-      className="relative"
+      className="relative min-w-0"
     >
       <button
         type="button"
@@ -123,12 +123,12 @@ export function ProfileSwitcher() {
         aria-haspopup="true"
         aria-expanded={open}
         aria-label="Switch student profile"
-        className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+        className="flex max-w-full items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
       >
-        <UserCircle2 className="h-4 w-4 text-indigo-600" />
-        <span className="max-w-[140px] truncate">{displayName}</span>
+        <UserCircle2 className="h-4 w-4 shrink-0 text-indigo-600" />
+        <span className="min-w-0 max-w-[140px] truncate">{displayName}</span>
         <ChevronDown
-          className={`h-3.5 w-3.5 text-slate-400 transition-transform ${
+          className={`h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform ${
             open ? "rotate-180" : ""
           }`}
         />
