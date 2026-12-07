@@ -103,3 +103,37 @@ jobs:
 
       - name: Run Rust Unit Tests
         run: cargo test --manifest-path src-tauri/Cargo.toml
+
+  ci-gate:
+    name: CI Gate
+    needs: [changes, frontend, backend]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify required CI jobs
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          FRONTEND_RESULT: ${{ needs.frontend.result }}
+          BACKEND_RESULT: ${{ needs.backend.result }}
+        run: |
+          echo "changes: $CHANGES_RESULT"
+          echo "frontend: $FRONTEND_RESULT"
+          echo "backend: $BACKEND_RESULT"
+
+          if [ "$CHANGES_RESULT" != "success" ]; then
+            echo "Path detection failed ($CHANGES_RESULT)."
+            exit 1
+          fi
+
+          if [ "$FRONTEND_RESULT" != "success" ] && [ "$FRONTEND_RESULT" != "skipped" ]; then
+            echo "Frontend CI failed ($FRONTEND_RESULT)."
+            exit 1
+          fi
+
+          if [ "$BACKEND_RESULT" != "success" ] && [ "$BACKEND_RESULT" != "skipped" ]; then
+            echo "Backend CI failed ($BACKEND_RESULT)."
+            exit 1
+          fi
+
+          echo "All applicable CI checks passed."
