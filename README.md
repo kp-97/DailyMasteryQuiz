@@ -1,4 +1,4 @@
-# QuizMaker
+# DailyMasteryQuiz
 
 A local-first desktop application for educators to author private exam question banks (including custom diagrams/photos) and for students to practice through short, repeatable daily quizzes with $M$-of-$N$ mastery graduation.
 
@@ -29,7 +29,7 @@ npm run bump:patch   # or bump:minor / bump:major
 
 ## CI & Automated Release Pipeline
 
-QuizMaker uses four GitHub Actions workflows in `.github/workflows/`:
+DailyMasteryQuiz uses four GitHub Actions workflows in `.github/workflows/`:
 
 1. **`ci.yml` (CI Pipeline):** Triggered on pull requests and pushes to `main`. Uses `dorny/paths-filter@v3` to run only affected jobs:
    - `frontend` (`windows-latest`, Node 22): `npm ci`, `npm run typecheck`, `npm test`.
